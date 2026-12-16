@@ -5,6 +5,7 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    environment: Main
     steps:
       - uses: actions/create-github-app-token@v2
         id: app-token
