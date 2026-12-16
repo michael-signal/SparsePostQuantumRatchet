@@ -25,5 +25,8 @@ jobs:
         env:
           TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          # Every tag (annotated or lightweight) that points into main's history.
+          # Tags on branches that never reached main are left out.
+          mapfile -t tags < <(git tag --merged HEAD --format='%(refname)')
           git push "https://x-access-token:${TOKEN}@github.com/michael-signal/SparsePostQuantumRatchet.git" \
-            HEAD:refs/heads/main
+            HEAD:refs/heads/main "${tags[@]}"
