@@ -1,8 +1,6 @@
 name: Sync public main
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:   # manual only: runs when "Run workflow" is pressed
 
 jobs:
   sync:
@@ -13,10 +11,12 @@ jobs:
         with:
           app-id: ${{ vars.SYNC_APP_ID }}
           private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
-          repositories: rozbb:SparsePostQuantumRatchet
+          owner: michael-signal
+          repositories: SparsePostQuantumRatchet
 
       - uses: actions/checkout@v4
         with:
+          ref: main                   # always sync private main, whichever branch the run was started from
           fetch-depth: 0              # full history; pushing from a shallow clone can fail
           persist-credentials: false
 
@@ -24,5 +24,5 @@ jobs:
         env:
           TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          git push "https://x-access-token:${TOKEN}@github.com/rozbb/SparsePostQuantumRatchet.git" \
+          git push "https://x-access-token:${TOKEN}@github.com/michael-signal/SparsePostQuantumRatchet.git" \
             HEAD:refs/heads/main
