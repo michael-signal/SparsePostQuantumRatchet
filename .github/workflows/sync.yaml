@@ -1,0 +1,28 @@
+name: Sync public main
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ vars.SYNC_APP_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+          repositories: rozbb:SparsePostQuantumRatchet
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0              # full history; pushing from a shallow clone can fail
+          persist-credentials: false
+
+      - name: Fast-forward public main
+        env:
+          TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git push "https://x-access-token:${TOKEN}@github.com/rozbb/SparsePostQuantumRatchet.git" \
+            HEAD:refs/heads/main
